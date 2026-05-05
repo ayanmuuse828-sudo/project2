@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Login / Signup</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background: #1a1a2e;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+        }
+        .box {
+            background: #16213e;
+            padding: 30px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+        }
+        h2 {
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+        }
+        input, select {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #e94560;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 8px;
+            transition: background 0.2s ease;
+        }
+        button:active {
+            background: #ff6b81;
+        }
+        .link-btn {
+            background: transparent;
+            color: #e94560;
+            padding: 0;
+            margin-top: 12px;
+            font-size: 0.95rem;
+            text-decoration: underline;
+        }
+        .role-admin { color: #ff4444; }
+        .role-user { color: #00d9ff; }
+        .role-guest { color: #ffd700; }
+
+        .quick-links {
+            margin-top: 18px;
+            font-size: 0.9rem;
+        }
+        .quick-links a {
+            text-decoration: none;
+            font-weight: bold;
+            margin: 0 6px;
+        }
+
+        /* Mobile-specific improvements */
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+                align-items: flex-start;
+                padding-top: 40px;
+            }
+            .box {
+                padding: 22px 18px;
+                border-radius: 12px;
+            }
+            h2 {
+                font-size: 1.4rem;
+                margin-bottom: 16px;
+            }
+            input, select, button {
+                padding: 16px;
+                font-size: 1rem;
+                margin: 8px 0;
+            }
+            button {
+                margin-top: 6px;
+            }
+            .quick-links {
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .box {
+                padding: 18px 14px;
+            }
+            h2 {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Box -->
+    <div class="box" id="loginBox">
+        <h2>Login</h2>
+        <input type="text" id="loginUser" placeholder="Username">
+        <input type="password" id="loginPass" placeholder="Password">
+        <button onclick="checkLogin()">Login</button>
+        <button class="link-btn" onclick="showSignup()">Don't have an account? Sign up</button>
+
+        <p class="quick-links">
+            Quick fill:
+            <a href="#" onclick="fill('admin')" style="color:#ff4444">Admin</a> |
+            <a href="#" onclick="fill('user')" style="color:#00d9ff">User</a> |
+            <a href="#" onclick="fill('guest')" style="color:#ffd700">Guest</a>
+        </p>
+    </div>
+
+    <!-- Signup Box -->
+    <div class="box" id="signupBox" style="display:none">
+        <h2>Sign Up</h2>
+        <input type="text" id="signupUser" placeholder="Choose Username">
+        <input type="password" id="signupPass" placeholder="Choose Password">
+        <input type="password" id="signupConfirm" placeholder="Confirm Password">
+        <select id="signupRole">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+            <option value="guest">Guest</option>
+        </select>
+        <button onclick="checkSignup()">Create Account</button>
+        <button class="link-btn" onclick="showLogin()">Already have an account? Login</button>
+    </div>
+
+    <!-- Dashboard Box -->
+    <div class="box" id="dashBox" style="display:none">
+        <h2 id="welcome"></h2>
+        <p id="role"></p>
+        <div id="perms"></div>
+        <button onclick="logout()" style="margin-top:20px;background:#533483">Logout</button>
+    </div>
+
+    <script>
+        // Array of user objects
+        let users = [
+            { u: "admin", p: "123", r: "admin" },
+            { u: "user", p: "123", r: "user" },
+            { u: "guest", p: "123", r: "guest" }
+        ];
+
+        function checkLogin() {
+            let u = document.getElementById('loginUser').value.trim();
+            let p = document.getElementById('loginPass').value;
+            let found = null;
+
+            for (let i = 0; i < users.length; i++) {
+                if (users[i].u === u && users[i].p === p) {
+                    found = users[i];
+                    break;
+                }
+            }
+
+            if (found) {
+                showDash(found);
+            } else {
+                alert("Wrong login!");
+            }
+        }
+
+        function checkSignup() {
+            let u = document.getElementById('signupUser').value.trim();
+            let p = document.getElementById('signupPass').value;
+            let c = document.getElementById('signupConfirm').value;
+            let r = document.getElementById('signupRole').value;
+
+            if (!u || !p) {
+                alert("Please fill all fields!");
+                return;
+            }
+            if (p !== c) {
+                alert("Passwords do not match!");
+                return;
+            }
+            // Check if username exists
+            for (let i = 0; i < users.length; i++) {
+                if (users[i].u === u) {
+                    alert("Username already exists!");
+                    return;
+                }
+            }
+            users.push({ u: u, p: p, r: r });
+            alert("Account created! Please log in.");
+            showLogin();
+        }
+
+        function showDash(user) {
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('signupBox').style.display = 'none';
+            document.getElementById('dashBox').style.display = 'block';
+            document.getElementById('welcome').textContent = "Welcome " + user.u;
+
+            let roleEl = document.getElementById('role');
+            roleEl.textContent = "Role: " + user.r.toUpperCase();
+            roleEl.className = "role-" + user.r;
+
+            let html = "<h3>Access:</h3>";
+
+            if (user.r === "admin") {
+                html += "<p style='color:#00ff88'>✅ All features</p>";
+                html += "<p style='color:#00ff88'>✅ Manage users</p>";
+                html += "<p style='color:#00ff88'>✅ Delete data</p>";
+            } else if (user.r === "user") {
+                html += "<p style='color:#00ff88'>✅ View content</p>";
+                html += "<p style='color:#00ff88'>✅ Create posts</p>";
+                html += "<p style='color:#ff4444'>❌ Delete data</p>";
+            } else {
+                html += "<p style='color:#00ff88'>✅ View only</p>";
+                html += "<p style='color:#ff4444'>❌ Create posts</p>";
+                html += "<p style='color:#ff4444'>❌ Delete data</p>";
+            }
+
+            document.getElementById('perms').innerHTML = html;
+        }
+
+        function fill(role) {
+            for (let i = 0; i < users.length; i++) {
+                if (users[i].r === role) {
+                    document.getElementById('loginUser').value = users[i].u;
+                    document.getElementById('loginPass').value = users[i].p;
+                    return;
+                }
+            }
+        }
+
+        function logout() {
+            document.getElementById('loginBox').style.display = 'block';
+            document.getElementById('signupBox').style.display = 'none';
+            document.getElementById('dashBox').style.display = 'none';
+            document.getElementById('loginUser').value = '';
+            document.getElementById('loginPass').value = '';
+            document.getElementById('signupUser').value = '';
+            document.getElementById('signupPass').value = '';
+            document.getElementById('signupConfirm').value = '';
+        }
+
+        function showSignup() {
+            document.getElementById('loginBox').style.display = 'none';
+            document.getElementById('signupBox').style.display = 'block';
+            document.getElementById('dashBox').style.display = 'none';
+        }
+
+        function showLogin() {
+            document.getElementById('loginBox').style.display = 'block';
+            document.getElementById('signupBox').style.display = 'none';
+            document.getElementById('dashBox').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
+
